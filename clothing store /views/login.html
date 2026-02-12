@@ -1,0 +1,78 @@
+<!-- views/login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav>
+    <div class="nav-container">
+        <a href="/" class="logo">Lumiere</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/cart">Cart</a>
+            <a href="/contact">Contact</a>
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+            <a href="/admin">Admin</a>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+</nav>
+    <section>
+        <h2>Login to Your Account</h2>
+        <p>Enter your username and password to log in.</p>
+       
+        <form id="loginForm" class="contact-form"> <!-- Изменено на JS submit -->
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="e.g. JohnDoe" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="******" required>
+   
+            <button type="submit">Login</button>
+        </form>
+    </section>
+    <footer>
+        <div class="footer-text">
+            <h2>Welcome back!</h2>
+        </div>
+    </footer>
+    <script>
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    try {
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            // FIXED REDIRECTS: Remove .html to match server routes
+            if (data.role === 'admin') {
+                window.location.href = '/admin'; 
+            } else {
+                window.location.href = '/';
+            }
+        } else {
+            alert('Access Denied: Invalid username or password');
+        }
+    } catch (err) {
+        alert('Server connection error');
+    }
+});
+
+// Add this common logout function if it's missing
+async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/login';
+}
+    </script>
+</body>
+</html>

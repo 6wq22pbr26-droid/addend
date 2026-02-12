@@ -1,0 +1,51 @@
+<!-- views/contact.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Us</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav>
+    <div class="nav-container">
+        <a href="/" class="logo">Lumiere</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/cart">Cart</a>
+            <a href="/contact">Contact</a>
+            <a href="/login">Login</a>
+            <a href="/register">Register</a> <a href="/admin">Admin</a>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+</nav>
+    <section>
+        <h2>Contact Our company to be Ambassadore</h2>
+        <p>Glad to meet you in Lumiere</p>
+       
+        <form action="/contact" method="POST" class="contact-form">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. John Doe" required>
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="john@example.com" required>
+   
+            <label for="message">Your Message</label>
+            <textarea id="message" name="message" rows="6" placeholder="Tell us about your dream trip..." required></textarea>
+   
+            <button type="submit">Send Message</button>
+        </form>
+    </section>
+    <footer>
+        <div class="footer-text">
+            <h2>Get in touch with us</h2>
+        </div>
+    </footer>
+    <script>
+      async function logout() {
+        const res = await fetch('/logout', { method: 'POST' });
+        if (res.ok) window.location.href = '/';
+      }
+    </script>
+</body>
+</html>

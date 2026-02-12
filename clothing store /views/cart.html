@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="/style.css">
+    <title>Your Cart - Lumiere</title>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">Lumiere</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/cart">Cart</a>
+                <a href="/contact">Contact</a>
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+                <a href="/admin">Admin</a>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <section>
+        <h2>Shopping Bag</h2>
+        <div id="cart-container" class="grid-container"></div>
+        
+        <div class="cart-actions" style="margin-top: 20px;">
+            <button class="btn-delete-all" onclick="clearCart()">Empty Bag</button>
+        </div>
+    </section>
+
+    <script>
+        async function loadCart() {
+    const res = await fetch('/api/cart');
+    const cart = await res.json();
+    const container = document.getElementById('cart-container');
+    
+    if (!cart.items || cart.items.length === 0) {
+        container.innerHTML = '<p>Your bag is empty.</p>';
+        return;
+    }
+
+    container.innerHTML = cart.items.map(item => `
+        <div class="cart-card">
+            <img src="${item.productId.img}" alt="${item.productId.name}" class="cart-img">
+            <div class="cart-details">
+                <h3>${item.productId.name}</h3>
+                <p>$${item.productId.price}</p>
+                
+                <div class="quantity-controls">
+                    <label>Qty:</label>
+                    <input type="number" value="${item.quantity || 1}" min="1" 
+                        onchange="updateQuantity('${item._id}', this.value)" 
+                        style="width: 50px;">
+                </div>
+
+                <button class="btn-remove" onclick="removeItem('${item._id}')">Remove</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Function to send the update to the server
+async function updateQuantity(itemId, newQty) {
+    const res = await fetch(`/api/cart/${itemId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantity: parseInt(newQty) })
+    });
+
+    if (!res.ok) {
+        alert("Failed to update quantity");
+        loadCart(); // Reset view on error
+    }
+}
+
+        // Function to empty the entire cart
+        async function clearCart() {
+            if (confirm("Are you sure you want to empty your bag?")) {
+                await fetch('/api/cart', { method: 'DELETE' });
+                loadCart();
+            }
+        }
+
+        // Function to remove a single item (requires a DELETE route for specific ID)
+        async function removeItem(itemId) {
+            await fetch(`/api/cart/${itemId}`, { method: 'DELETE' });
+            loadCart();
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+
+        loadCart();
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumiere</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">Lumiere</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/cart">Cart</a>
+                <a href="/contact">Contact</a>
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+                <a href="/admin">Admin</a>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <header>
+        <h1>Lumiere</h1>
+        <p>EST 1989.</p>
+    </header>
+
+    <section>
+        <h2>Collections</h2>
+        <div class="filter-buttons">
+            <button onclick="renderProducts('all')">All</button>
+            <button onclick="renderProducts('Women')">Women</button>
+            <button onclick="renderProducts('Men')">Men</button>
+            <button onclick="renderProducts('Bags')">Bags</button>
+        </div>
+        <div id="destinations-grid" class="grid-container"></div>
+    </section>
+
+    <script>
+        // Use ONE main function to fetch and show products
+        async function renderProducts(filter = 'all') {
+            const grid = document.getElementById('destinations-grid');
+            
+            try {
+                const res = await fetch('/api/products');
+                const products = await res.json();
+                
+                grid.innerHTML = '';
+                
+                const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+                
+                if (filtered.length === 0) {
+                    grid.innerHTML = '<p>No products found.</p>';
+                    return;
+                }
+
+                filtered.forEach(p => {
+                    grid.innerHTML += `
+                        <div class="card">
+                            <img src="${p.img}" alt="${p.name}">
+                            <div class="card-content">
+                                <h3>${p.name}</h3>
+                                <p class="category">${p.category}</p>
+                                <p class="price">$${p.price}</p>
+                                <button onclick="addToCart('${p._id}')">Add to Cart</button>
+                            </div>
+                        </div>`;
+                });
+            } catch (err) {
+                grid.innerHTML = '<p>Error loading products.</p>';
+            }
+        }
+
+        // Single addToCart function
+        async function addToCart(productId) {
+            const res = await fetch('/api/cart', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId })
+            });
+
+            if (res.ok) {
+                alert('Added to Bag!');
+            } else {
+                alert('Please login to shop');
+                window.location.href = '/login';
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+
+        // Initial load when page opens
+        window.onload = () => renderProducts();
+    </script>
+</body>
+</html>

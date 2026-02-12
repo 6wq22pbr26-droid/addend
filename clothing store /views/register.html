@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">Lumiere</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/cart">Cart</a>
+                <a href="/contact">Contact</a>
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+                <a href="/admin">Admin</a>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <section>
+        <h2>Register an Account</h2>
+        <p>Fill in the details below to create an account.</p>
+       
+        <form id="registerForm" class="contact-form">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="e.g. JohnDoe" required>
+            
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="******" required>
+
+            <label for="role">Account Type</label>
+            <select id="role" name="role">
+                <option value="user">Standard User</option>
+                <option value="admin">Administrator</option>
+            </select>
+
+            <button type="submit">Register</button>
+        </form>
+    </section>
+
+    <footer>
+        <div class="footer-text">
+            <h2>Join our community</h2>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Getting values specifically from the active form elements
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role })
+                });
+
+                if (res.ok) {
+                    alert('Registered successfully as ' + role);
+                    window.location.href = '/login';
+                } else {
+                    const msg = await res.text();
+                    alert("Error: " + msg);
+                }
+            } catch (err) {
+                alert("Server connection failed.");
+            }
+        });
+
+        async function logout() {
+            const res = await fetch('/api/logout', { method: 'POST' });
+            if (res.ok) window.location.href = '/';
+        }
+    </script>
+</body>
+</html>
